@@ -1,0 +1,81 @@
+package cz.mff.bachnicj.config;
+
+public record AppConfig(
+    boolean debug,
+    int sizeX,
+    int sizeY,
+
+    String defaultStop,
+
+    int refreshSeconds
+) {
+    public static AppConfig getAppConfig(String[] args) {
+        //Default settings
+        int sizeX = 800;
+        int sizeY = 600;
+        int refreshSeconds = 30;
+        boolean debug = false;
+        String defaultStop = "Hlavní Nádraží";
+
+
+        for (int i = 0; i < args.length; i++) {
+            String arg = args[i];
+
+            if (arg.equals("--debug")) {
+                debug = true;
+            }
+
+            if (arg.equals("--sizeX")) {
+                try {
+                    sizeX = Integer.parseInt(args[++i]);
+                    if (sizeX < 1) {
+                        throw new NumberFormatException();
+                    }
+                }
+                catch (NumberFormatException e) {
+                    System.err.println("Invalid value for parameter --sizeX");
+                }
+            }
+
+            if (arg.equals("--sizeY")) {
+                try {sizeY = Integer.parseInt(args[++i]);
+                    if (sizeX < 1) {
+                        throw new NumberFormatException();
+                    }}
+                catch (NumberFormatException e) {
+                    System.err.println("Invalid value for parameter --sizeY");
+                }
+            }
+
+            if (arg.equals("--defaultStop")) {
+                try {defaultStop = args[++i];}
+                catch (NumberFormatException e) {
+                    System.err.println("Invalid value for parameter --defaultStop");
+                }
+            }
+
+            if (arg.equals("--refreshSeconds")) {
+                try {refreshSeconds = Integer.parseInt(args[++i]);
+                    if (sizeX < 1) {
+                        throw new NumberFormatException();
+                    }}
+                catch (NumberFormatException e) {
+                    System.err.println("Invalid value for parameter --refreshSeconds");
+                }
+            }
+
+            if (arg.equals("--help")) {
+                printCLIHelp();
+            }
+            i++;
+        }
+
+
+        return new AppConfig(debug, sizeX, sizeY, defaultStop, refreshSeconds);
+    }
+
+    private static void printCLIHelp() {
+        System.out.println("TODO CLI HELP"); //TODO
+        System.exit(0);
+    }
+}
