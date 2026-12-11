@@ -88,7 +88,9 @@ public class MainWindow extends Application {
             int col = i % cols;
             int row = i / cols;
 
-            StackPane cell = createWidgetCell();
+            StackPane cell = new StackPane(new Label("Window #" + (i + 1)));
+            cell.setStyle("-fx-background-color: #dbeafe; -fx-border-color: #3b82f6; -fx-border-width: 2;");
+
             grid.add(cell, col, row);
         }
     }
