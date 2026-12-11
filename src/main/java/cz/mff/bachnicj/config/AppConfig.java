@@ -4,7 +4,7 @@ public record AppConfig(
     boolean debug,
     int sizeX,
     int sizeY,
-
+    int defaultWindowCount,
     String defaultStop,
 
     int refreshSeconds
@@ -13,6 +13,9 @@ public record AppConfig(
         //Default settings
         int sizeX = 800;
         int sizeY = 600;
+        int defaultWindowCount = 4;
+        final int minWindowCount = 1;
+        final int maxWindowCount = 9;
         int refreshSeconds = 30;
         boolean debug = false;
         String defaultStop = "Hlavní Nádraží";
@@ -39,7 +42,17 @@ public record AppConfig(
 
             if (arg.equals("--sizeY")) {
                 try {sizeY = Integer.parseInt(args[++i]);
-                    if (sizeX < 1) {
+                    if (sizeY < 1) {
+                        throw new NumberFormatException();
+                    }}
+                catch (NumberFormatException e) {
+                    System.err.println("Invalid value for parameter --sizeY");
+                }
+            }
+
+            if (arg.equals("--defaultWindowCount")) {
+                try {defaultWindowCount = Integer.parseInt(args[++i]);
+                    if (defaultWindowCount < minWindowCount || defaultWindowCount > maxWindowCount) {
                         throw new NumberFormatException();
                     }}
                 catch (NumberFormatException e) {
@@ -71,7 +84,7 @@ public record AppConfig(
         }
 
 
-        return new AppConfig(debug, sizeX, sizeY, defaultStop, refreshSeconds);
+        return new AppConfig(debug, sizeX, sizeY, defaultWindowCount ,defaultStop, refreshSeconds);
     }
 
     private static void printCLIHelp() {
