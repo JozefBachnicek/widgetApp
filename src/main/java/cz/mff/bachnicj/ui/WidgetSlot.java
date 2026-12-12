@@ -2,6 +2,7 @@ package cz.mff.bachnicj.ui;
 
 import cz.mff.bachnicj.ui.widgets.DashboardWidget;
 import cz.mff.bachnicj.ui.widgets.EmptyWidget;
+import cz.mff.bachnicj.ui.widgets.WeatherWidget;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -75,12 +76,13 @@ public class WidgetSlot extends VBox {
     private DashboardWidget createWidget(String type) {
         return switch (type) {
             case "Empty" -> new EmptyWidget();
+            case "Weather" -> new WeatherWidget();
             /* TODO add others
             case "PID departures" -> new PidDeparturesWidget();
             case "Shared Bikes - Rekola" -> new SharedBikesWidget("Rekola");
             case "Shared Bikes - NextBike" -> new SharedBikesWidget("NextBike");
             case "Shared Bikes - All" -> new SharedBikesWidget("All");
-            case "Weather" -> new WeatherWidget();
+
             case "Time" -> new TimeWidget(); */
             default -> new EmptyWidget();
         };
