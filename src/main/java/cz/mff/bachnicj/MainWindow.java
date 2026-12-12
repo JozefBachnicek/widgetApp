@@ -2,6 +2,7 @@ package cz.mff.bachnicj;
 
 
 import cz.mff.bachnicj.config.AppConfig;
+import cz.mff.bachnicj.ui.WidgetSlot;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -9,6 +10,9 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainWindow extends Application {
 
@@ -19,6 +23,7 @@ public class MainWindow extends Application {
     private int height;
 
     private GridPane grid = new GridPane();
+    private List<WidgetSlot> slots = new ArrayList<>();
 
     @Override
     public void start(Stage stage){
@@ -84,14 +89,18 @@ public class MainWindow extends Application {
             grid.getRowConstraints().add(rowConst);
         }
 
+        while (slots.size() < windowCount) {
+            slots.add(new WidgetSlot(slots.size() + 1));
+        }
+
+
         for (int i = 0; i < windowCount; i++) {
             int col = i % cols;
             int row = i / cols;
 
-            StackPane cell = new StackPane(new Label("Window #" + (i + 1)));
-            cell.setStyle("-fx-background-color: #dbeafe; -fx-border-color: #3b82f6; -fx-border-width: 2;");
 
-            grid.add(cell, col, row);
+
+            grid.add(slots.get(i), col, row);
         }
     }
 }
