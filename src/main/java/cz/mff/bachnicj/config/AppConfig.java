@@ -7,7 +7,8 @@ public record AppConfig(
     int defaultWindowCount,
     String defaultStop,
 
-    int refreshSeconds
+    int refreshSeconds,
+    int defaultTimeout
 ) {
     public static AppConfig getAppConfig(String[] args) {
         //Default settings
@@ -17,7 +18,11 @@ public record AppConfig(
         final int minWindowCount = 1;
         final int maxWindowCount = 9;
         int refreshSeconds = 30;
+        int defaultTimeout = 10;
+
         boolean debug = false;
+
+
         String defaultStop = "Hlavní Nádraží";
 
 
@@ -76,7 +81,12 @@ public record AppConfig(
                     System.err.println("Invalid value for parameter --refreshSeconds");
                 }
             }
-
+            if (arg.equals("--defaultTimeout")) {
+                try {defaultTimeout = Integer.parseInt(args[++i]);}
+                catch (NumberFormatException e) {
+                    System.err.println("Invalid value for parameter --defaultTimeout");
+                }
+            }
             if (arg.equals("--help")) {
                 printCLIHelp();
             }
@@ -84,7 +94,7 @@ public record AppConfig(
         }
 
 
-        return new AppConfig(debug, sizeX, sizeY, defaultWindowCount ,defaultStop, refreshSeconds);
+        return new AppConfig(debug, sizeX, sizeY, defaultWindowCount ,defaultStop, refreshSeconds, defaultTimeout);
     }
 
     private static void printCLIHelp() {
