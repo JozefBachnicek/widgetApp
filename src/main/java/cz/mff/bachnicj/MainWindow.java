@@ -141,7 +141,7 @@ public class MainWindow extends Application {
     private void handleMasterTick(int apiRefreshIntervalSeconds) {
         elapsedSeconds++;
 
-        boolean apiRefresh = elapsedSeconds >= apiRefreshIntervalSeconds;
+        boolean apiRefresh = elapsedSeconds % apiRefreshIntervalSeconds == 0;
 
         int activeCount = Math.min(currentWindowCount, slots.size());
         for (int i = 0; i < activeCount; i++) {
