@@ -7,5 +7,6 @@ public interface DashboardWidget {
     Node getNode();
     String getName();
     default void onClose(){};
+    default void onSecondTick() {}
 
 }

@@ -21,7 +21,6 @@ public class TimeWidget implements DashboardWidget{
     private final VBox view;
     private final Label timeLabel;
     private final Label dateLabel;
-    private final Timeline clockTimeline;
 
     public TimeWidget() {
         this.timeLabel = new Label();
@@ -35,12 +34,6 @@ public class TimeWidget implements DashboardWidget{
         //TODO add styling
 
         updateClock();
-
-        this.clockTimeline = new Timeline(
-                new KeyFrame(Duration.seconds(1), event -> updateClock())
-        );
-        this.clockTimeline.setCycleCount(Animation.INDEFINITE);
-        this.clockTimeline.play();
     }
 
     private void updateClock() {
@@ -54,6 +47,11 @@ public class TimeWidget implements DashboardWidget{
     }
 
     @Override
+    public void onSecondTick(){
+        updateClock();
+    }
+
+    @Override
     public String getName(){
         return "Time Widget";
     }
@@ -62,11 +60,5 @@ public class TimeWidget implements DashboardWidget{
     public Node getNode(){
         return view;
     }
-
-    @Override
-    public void onClose() {
-        clockTimeline.stop();
-    }
-
 
 }

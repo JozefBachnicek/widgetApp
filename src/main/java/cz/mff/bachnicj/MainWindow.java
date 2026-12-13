@@ -3,6 +3,9 @@ package cz.mff.bachnicj;
 
 import cz.mff.bachnicj.config.AppConfig;
 import cz.mff.bachnicj.ui.WidgetSlot;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -11,7 +14,9 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +31,8 @@ public class MainWindow extends Application {
     private GridPane grid = new GridPane();
     private List<WidgetSlot> slots = new ArrayList<>();
 
-    private Timeline centralTimeline;
+    private Timeline masterTimeline;
+    private int elapsedSeconds;
 
     @Override
     public void start(Stage stage){
@@ -58,6 +64,10 @@ public class MainWindow extends Application {
         BorderPane root = new BorderPane();
         root.setTop(header);
         root.setCenter(grid);
+
+        //start global master timer
+        //TODO remove constant
+        startMasterTimeline(30);
 
         Scene scene = new Scene(root, width, height);
         stage.setTitle("Live Dashboard:");
@@ -104,6 +114,43 @@ public class MainWindow extends Application {
 
 
             grid.add(slots.get(i), col, row);
+        }
+    }
+
+    private void startMasterTimeline(int apiRefreshIntervalSeconds) {
+        masterTimeline = new Timeline();
+
+        long millisIntoCurrentSecond = LocalTime.now().getNano() / 1_000_000L;
+        long delayUntilNextSecond = 1000L - millisIntoCurrentSecond;
+
+        PauseTransition initialAlignment = new PauseTransition(Duration.millis(delayUntilNextSecond));
+        initialAlignment.setOnFinished(event -> {
+            // Tick immediately on the exact second boundary
+            handleMasterTick(apiRefreshIntervalSeconds);
+
+            // Continue ticking every 1000ms locked to that boundary
+            masterTimeline = new Timeline(
+                    new KeyFrame(Duration.seconds(1), tick -> handleMasterTick(apiRefreshIntervalSeconds))
+            );
+            masterTimeline.setCycleCount(Animation.INDEFINITE);
+            masterTimeline.play();
+        });
+        initialAlignment.play();
+    }
+
+    private void handleMasterTick(int apiRefreshIntervalSeconds) {
+        elapsedSeconds++;
+
+        boolean apiRefresh = elapsedSeconds >= apiRefreshIntervalSeconds;
+
+        int activeCount = Math.min(currentWindowCount, slots.size());
+        for (int i = 0; i < activeCount; i++) {
+            WidgetSlot slot = slots.get(i);
+            slot.onSecondTick();
+
+            if (apiRefresh) {
+                slot.refresh();
+            }
         }
     }
 }

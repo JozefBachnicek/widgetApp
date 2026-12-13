@@ -87,4 +87,16 @@ public class WidgetSlot extends VBox {
         };
 
     }
+
+    public void onSecondTick() {
+        if (this.activeWidget != null) {
+            this.activeWidget.onSecondTick();
+        }
+    }
+
+    public void refresh() {
+        if (this.activeWidget != null) {
+            this.activeWidget.refresh();
+        }
+    }
 }
