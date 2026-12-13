@@ -74,7 +74,12 @@ public class MainWindow extends Application {
         stage.setScene(scene);
         stage.show();
 
-
+        stage.setOnCloseRequest(event -> {
+            if (masterTimeline != null) {
+                masterTimeline.stop();
+            }
+            Launcher.shutdown();
+        });
     }
 
     private void rebuildGridPane(int windowCount) {
