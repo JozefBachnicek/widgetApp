@@ -3,6 +3,7 @@ package cz.mff.bachnicj;
 
 import cz.mff.bachnicj.config.AppConfig;
 import cz.mff.bachnicj.ui.WidgetSlot;
+import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -24,6 +25,8 @@ public class MainWindow extends Application {
 
     private GridPane grid = new GridPane();
     private List<WidgetSlot> slots = new ArrayList<>();
+
+    private Timeline centralTimeline;
 
     @Override
     public void start(Stage stage){
