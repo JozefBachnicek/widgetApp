@@ -31,6 +31,10 @@ public class Launcher {
         return config;
     }
 
+    public static HttpClient getMasterClient() {
+        return masterClient;
+    }
+
     public static void shutdown() {
         if (masterClient != null) {
             masterClient.close();
