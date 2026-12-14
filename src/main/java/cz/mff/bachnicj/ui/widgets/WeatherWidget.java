@@ -1,22 +1,59 @@
 package cz.mff.bachnicj.ui.widgets;
 
+import cz.mff.bachnicj.Launcher;
+import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpHeaders;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 
 public class WeatherWidget implements DashboardWidget{
-    private final StackPane view;
+    private final VBox view;
+
+    private Label forecastLabel;
+    private final String DEFAULT_RESPONSE_MSG = "Response code:";
+
+    //TODO place selection (currently Malostranske Namesti (Prague)).
+    private final double DEFAULT_LATITUDE = 50.0881;
+    private final double DEFAULT_LONGITUDE = 14.4036;
+
+    //TODO remove/rework this test link
+    private static final URI PRAGUE_WEATHER_URI = URI.create(
+            "https://api.open-meteo.com/v1/forecast?latitude=50.0881&longitude=14.4036&current=temperature_2m,wind_speed_10m,weather_code"
+    );
 
     public WeatherWidget() {
-        Label label = new Label("TODO Weather Widget");
+        Label headerLabel = new Label("TODO to finish - Weather Widget");
+
+        this.forecastLabel = new Label("Loading weather data...");
+        this.forecastLabel.setWrapText(true);
 
         //TODO clean style
-        this.view = new StackPane(label);
+        this.view = new VBox(headerLabel, forecastLabel);
+
     }
 
     @Override
     public void refresh(){
-        //Nothing to do here
+        HttpRequest request = HttpRequest.newBuilder().uri(PRAGUE_WEATHER_URI).build();
+
+        HttpClient client = Launcher.getMasterClient();
+        client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+                .thenAccept(response ->
+                {
+                    String output = "HTTP " + response.statusCode() + ":\n" + response.body();
+                    Platform.runLater(() -> this.forecastLabel.setText(output));
+                })
+                .exceptionally(error -> {
+                    Platform.runLater(() -> this.forecastLabel.setText("Request failed: " + error.getMessage()));
+                    return null;
+                });
     }
 
     @Override
@@ -28,11 +65,5 @@ public class WeatherWidget implements DashboardWidget{
     public Node getNode(){
         return view;
     }
-
-    @Override
-    public void onClose() {
-        DashboardWidget.super.onClose();
-    }
-
 
 }
