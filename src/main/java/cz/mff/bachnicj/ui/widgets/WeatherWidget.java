@@ -69,13 +69,35 @@ public class WeatherWidget implements DashboardWidget{
                     WeatherResponse.CurrentWeather cur = data.current();
                     WeatherResponse.CurrentUnits units = data.units();
 
-                    String headline = String.format("%.1f%s (Feels like %.1f%s)",
+                    String headline = String.format("%.1f%s (Feels like %.1f%s); %s",
                             cur.temperature(), units.temperature(),
-                            cur.apparentTemperature(), units.apparentTemperature());
+                            cur.apparentTemperature(), units.apparentTemperature(),
+                            describeWeatherCode(cur.weatherCode(), cur.isDay() == 1));
 
-                            //TODO describeWeatherCode();
 
-                    Platform.runLater(() -> {this.headerLabel.setText(headline);});
+                    //TODO unclanker this
+                    String details = String.format("""
+                            Humidity: %d%s  |  Cloud cover: %d%s
+                            Wind: %.1f %s (gusts %.1f %s) from %d°
+                            Pressure: %.1f %s (surface %.1f %s)
+                            Precipitation: %.1f %s (rain %.1f, snow %.1f)
+                            Updated: %s (%s)
+                            """,
+                            cur.humidity(), units.humidity(),
+                            cur.cloudCover(), units.cloudCover(),
+                            cur.windSpeed(), units.windSpeed(),
+                            cur.windGusts(), units.windSpeed(),
+                            cur.windDirection(),
+                            cur.pressureMsl(), units.pressure(),
+                            cur.surfacePressure(), units.pressure(),
+                            cur.precipitation(), units.precipitation(),
+                            cur.rain(), cur.snowfall(),
+                            cur.time(), data.timezone()
+                    );
+
+                    Platform.runLater(() -> {this.headerLabel.setText(headline);
+                        this.forecastLabel.setText(details);
+                    });
 
                 })
                 .exceptionally(error -> {
@@ -85,7 +107,20 @@ public class WeatherWidget implements DashboardWidget{
                 });
     }
 
-
+    private static String describeWeatherCode(int code, boolean isDay) {
+        return switch (code) {
+            case 0 -> isDay ? "Clear sky" : "Clear night";
+            case 1, 2, 3 -> "Partly cloudy";
+            case 45, 48 -> "Fog";
+            case 51, 53, 55 -> "Drizzle";
+            case 61, 63, 65 -> "Rain";
+            case 71, 73, 75, 77 -> "Snow";
+            case 80, 81, 82 -> "Rain showers";
+            case 85, 86 -> "Snow showers";
+            case 95, 96, 99 -> "Thunderstorm";
+            default -> "Code " + code;
+        };
+    }
 
     @Override
     public String getName(){
