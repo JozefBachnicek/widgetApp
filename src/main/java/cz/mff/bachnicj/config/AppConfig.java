@@ -8,7 +8,9 @@ public record AppConfig(
     String defaultStop,
 
     int refreshSeconds,
-    int defaultTimeout
+    int defaultTimeout,
+
+    String golemioAPIKey
 ) {
     public static AppConfig getAppConfig(String[] args) {
         //Default settings
@@ -21,6 +23,8 @@ public record AppConfig(
         int defaultTimeout = 10;
 
         boolean debug = false;
+
+        String golemioAPIKey = System.getenv("GOLEMIO_API_KEY"); // default from OS/IDE environment
 
 
         String defaultStop = "Hlavní Nádraží";
@@ -90,11 +94,22 @@ public record AppConfig(
             if (arg.equals("--help")) {
                 printCLIHelp();
             }
+
+            if (arg.equals("--golemioAPI")) {
+                try{
+                    golemioAPIKey = args[++i];
+                }
+                catch (Exception e) {
+                    System.err.println("Invalid value for parameter --golemioAPI");
+                }
+            }
+
+
             i++;
         }
 
 
-        return new AppConfig(debug, sizeX, sizeY, defaultWindowCount ,defaultStop, refreshSeconds, defaultTimeout);
+        return new AppConfig(debug, sizeX, sizeY, defaultWindowCount ,defaultStop, refreshSeconds, defaultTimeout, golemioAPIKey);
     }
 
     private static void printCLIHelp() {
