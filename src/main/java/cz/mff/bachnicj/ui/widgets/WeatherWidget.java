@@ -65,6 +65,17 @@ public class WeatherWidget implements DashboardWidget{
 
                     Platform.runLater(() -> {this.httpStatusLabel.setVisible(false);});
 
+                    WeatherResponse data = Launcher.getJsonMapper().readValue(response.body(), WeatherResponse.class);
+                    WeatherResponse.CurrentWeather cur = data.current();
+                    WeatherResponse.CurrentUnits units = data.units();
+
+                    String headline = String.format("%.1f%s (Feels like %.1f%s)",
+                            cur.temperature(), units.temperature(),
+                            cur.apparentTemperature(), units.apparentTemperature());
+
+                            //TODO describeWeatherCode();
+
+                    Platform.runLater(() -> {this.headerLabel.setText(headline);});
 
                 })
                 .exceptionally(error -> {
@@ -74,9 +85,7 @@ public class WeatherWidget implements DashboardWidget{
                 });
     }
 
-    private void updateWindowAfterResponse(WeatherResponse weatherResponse) {
 
-    };
 
     @Override
     public String getName(){
