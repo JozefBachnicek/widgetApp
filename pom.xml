@@ -23,6 +23,13 @@
             <version>${javafx.version}</version>
         </dependency>
 
+        <!-- Jackson for JSON parsing -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>3.3.0</version>
+        </dependency>
+
 
     </dependencies>
 

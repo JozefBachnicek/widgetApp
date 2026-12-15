@@ -16,20 +16,27 @@ import java.net.http.HttpResponse;
 public class WeatherWidget implements DashboardWidget{
     private final VBox view;
 
-    private Label forecastLabel;
-    private final String DEFAULT_RESPONSE_MSG = "Response code:";
+    private final Label headerLabel;
+    private final Label httpStatusLabel;
+
+    private final Label forecastLabel;
 
     //TODO place selection (currently Malostranske Namesti (Prague)).
-    private final double DEFAULT_LATITUDE = 50.0881;
-    private final double DEFAULT_LONGITUDE = 14.4036;
 
-    //TODO remove/rework this test link
+
     private static final URI PRAGUE_WEATHER_URI = URI.create(
-            "https://api.open-meteo.com/v1/forecast?latitude=50.0881&longitude=14.4036&current=temperature_2m,wind_speed_10m,weather_code"
+            "https://api.open-meteo.com/v1/forecast"
+                    + "?latitude=50.0881&longitude=14.4036"
+                    + "&timezone=auto"
+                    + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,"
+                    + "precipitation,rain,showers,snowfall,weather_code,cloud_cover,"
+                    + "pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
     );
 
     public WeatherWidget() {
-        Label headerLabel = new Label("TODO to finish - Weather Widget");
+        this.headerLabel = new Label("Weather Widget");
+        this.httpStatusLabel = new Label("HTTP Status Label: ");
+        this.httpStatusLabel.setVisible(false);
 
         this.forecastLabel = new Label("Loading weather data...");
         this.forecastLabel.setWrapText(true);
@@ -47,14 +54,32 @@ public class WeatherWidget implements DashboardWidget{
         client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
                 .thenAccept(response ->
                 {
+                    if (response.statusCode() != 200) {
+                        Platform.runLater(() -> forecastLabel.setText("API Error: HTTP " + response.statusCode()));
+                        return;
+                    }
+
+                    //TODO remove the code/ put it into otherS branch
                     String output = "HTTP " + response.statusCode() + ":\n" + response.body();
                     Platform.runLater(() -> this.forecastLabel.setText(output));
+
+
+
+
+
+
+
+
                 })
                 .exceptionally(error -> {
                     Platform.runLater(() -> this.forecastLabel.setText("Request failed: " + error.getMessage()));
                     return null;
                 });
     }
+
+    private void updateWindowAfterResponse(WeatherResponse weatherResponse) {
+
+    };
 
     @Override
     public String getName(){
