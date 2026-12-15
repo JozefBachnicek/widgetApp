@@ -55,24 +55,21 @@ public class WeatherWidget implements DashboardWidget{
                 .thenAccept(response ->
                 {
                     if (response.statusCode() != 200) {
-                        Platform.runLater(() -> forecastLabel.setText("API Error: HTTP " + response.statusCode()));
+                        Platform.runLater(() -> {
+                            httpStatusLabel.setText("API Error: HTTP " + response.statusCode());
+                            httpStatusLabel.setVisible(true);
+                        }
+                        );
                         return;
                     }
 
-                    //TODO remove the code/ put it into otherS branch
-                    String output = "HTTP " + response.statusCode() + ":\n" + response.body();
-                    Platform.runLater(() -> this.forecastLabel.setText(output));
-
-
-
-
-
-
+                    Platform.runLater(() -> {this.httpStatusLabel.setVisible(false);});
 
 
                 })
                 .exceptionally(error -> {
-                    Platform.runLater(() -> this.forecastLabel.setText("Request failed: " + error.getMessage()));
+                    Platform.runLater(() -> {this.httpStatusLabel.setText("Request failed: " + error.getMessage());
+                    httpStatusLabel.setVisible(true);});
                     return null;
                 });
     }
