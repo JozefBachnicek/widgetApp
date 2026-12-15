@@ -1,5 +1,8 @@
 package cz.mff.bachnicj.ui.widgets;
 
+import cz.mff.bachnicj.Launcher;
+import cz.mff.bachnicj.config.AppConfig;
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
@@ -16,6 +19,9 @@ import static javafx.collections.FXCollections.observableArrayList;
 
 
 public class PidDeparturesWidget implements DashboardWidget{
+    private AppConfig config;
+    String apiKey;
+
     private final VBox view;
 
     //Preset stops from my history
@@ -42,11 +48,16 @@ public class PidDeparturesWidget implements DashboardWidget{
     private ComboBox<String> stopSelectBox;  //Selector itself
     private Label lastUpdateLabel;          //Time of last update
 
+    private Label statusLabel;
+
     private VBox departureBoard;        //VBox w/ all the departure objects - see createDepartureRow
 
     private String currentSelectedStop;
 
     public PidDeparturesWidget() {
+        config = Launcher.getConfig();
+        apiKey = config.golemioAPIKey();
+
         this.WidgetNameLabel = new Label("PID Departures Widget");
 
         //Create the combobox, initialize it
@@ -58,13 +69,21 @@ public class PidDeparturesWidget implements DashboardWidget{
         this.currentSelectedStop = stopList.getFirst();
         this. stopSelectBox.setValue(currentSelectedStop);
 
+        statusLabel = new Label("HTTP/API Status:");
+        statusLabel.setVisible(false);
+        if (apiKey == null || apiKey.isBlank()) {
+            Platform.runLater(() -> {statusLabel.setText("Missing GOLEMIO_API_KEY");
+            statusLabel.setVisible(true);
+            });
+        }
+
         this.lastUpdateLabel = new Label("Last Update: NaN");
         this.selectionRow = new HBox(stopSelectBox, lastUpdateLabel);
 
         this.departureBoard = new VBox();  //Empty before refresh
 
         //TODO clean style
-        this.view = new VBox(WidgetNameLabel, selectionRow, departureBoard);
+        this.view = new VBox(WidgetNameLabel, selectionRow, statusLabel, departureBoard);
     }
 
     @Override
