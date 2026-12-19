@@ -19,6 +19,8 @@ public class Launcher {
 
     private static final ObjectMapper json_mapper = JsonMapper.builder().build();
 
+    /// Main function.
+    /// @param args Arguments given from commands line (see --help for usage)
     public static void main(String[] args) {
 
         config = AppConfig.getAppConfig(args);
