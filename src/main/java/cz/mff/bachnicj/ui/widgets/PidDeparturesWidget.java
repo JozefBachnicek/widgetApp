@@ -29,10 +29,8 @@ import static javafx.collections.FXCollections.observableArrayList;
 
 
 public class PidDeparturesWidget implements DashboardWidget{
-    private AppConfig config;
     String apiKey;
-
-    private HttpClient golemioClient;
+    AppConfig config;
     private static final String BASE_URL = "https://api.golemio.cz/v2/pid/departureboards";
 
     //Visual stuff------------------------------------------------
@@ -52,31 +50,27 @@ public class PidDeparturesWidget implements DashboardWidget{
             "Trojská"
     );
 
-    //To save sorted list of stops, allow adding my own (later feature) etc. etc.
-    private final ObservableList<String> stopList;
+    private final ComboBox<String> stopSelectBox;  //Selector itself
+    private final Label lastUpdateLabel;          //Time of last update
 
-    private final Label WidgetNameLabel;    //Name label
+    private final Label statusLabel;
 
-    private HBox selectionRow;              //Combobox + udpate time is here
-    private ComboBox<String> stopSelectBox;  //Selector itself
-    private Label lastUpdateLabel;          //Time of last update
-
-    private Label statusLabel;
-
-    private VBox departureBoard;        //VBox w/ all the departure objects - see createDepartureRow
+    private final VBox departureBoard;        //VBox w/ all the departure objects - see createDepartureRow
 
     private String currentSelectedStop;
 
     public PidDeparturesWidget() {
         config = Launcher.getConfig();
         apiKey = config.golemioAPIKey();
-        golemioClient = Launcher.getMasterClient();
+        HttpClient golemioClient = Launcher.getMasterClient();
 
-        this.WidgetNameLabel = new Label("PID Departures Widget");
+        //Name label
+        Label widgetNameLabel = new Label("PID Departures Widget");
 
         //Create the combobox, initialize it
-        this.stopList = observableArrayList(PRESET_STOPS);
-        this.stopList.sort(Collator.getInstance(Locale.of("cs", "CZ")));
+        //To save sorted list of stops, allow adding my own (later feature) etc. etc.
+        ObservableList<String> stopList = observableArrayList(PRESET_STOPS);
+        stopList.sort(Collator.getInstance(Locale.of("cs", "CZ")));
 
         this. stopSelectBox = new ComboBox<>();
         this. stopSelectBox.getItems().addAll(stopList);
@@ -102,12 +96,13 @@ public class PidDeparturesWidget implements DashboardWidget{
         }
 
         this.lastUpdateLabel = new Label("Last Update: NaN");
-        this.selectionRow = new HBox(stopSelectBox, lastUpdateLabel);
+        //Combobox + udpate time is here
+        HBox selectionRow = new HBox(stopSelectBox, lastUpdateLabel);
 
         this.departureBoard = new VBox();  //Empty before refresh
 
         //TODO clean style
-        this.view = new VBox(WidgetNameLabel, selectionRow, statusLabel, departureBoard);
+        this.view = new VBox(widgetNameLabel, selectionRow, statusLabel, departureBoard);
     }
 
     @Override
@@ -124,7 +119,7 @@ public class PidDeparturesWidget implements DashboardWidget{
 
         URI uri = null;
         try {
-            uri = createQueryURI(stopName, 8);
+            uri = createQueryURI(stopName, config.defaultTimeout());
         } catch (UnsupportedEncodingException e) {
             throw new RuntimeException(e);
         }
