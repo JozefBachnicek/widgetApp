@@ -15,15 +15,13 @@ public class WidgetSlot extends VBox {
     public static final List<String> WIDGET_TYPES = List.of(
             "Empty",
             "PID departures",
-            "Shared Bikes - Rekola",
-            "Shared Bikes - NextBike",
-            "Shared Bikes - All",
             "Weather",
             "Time"
+            //TODO add shared bikes?
     );
 
     private final int slotIndex;
-    private StackPane contentContainer = new StackPane();
+    private final StackPane contentContainer = new StackPane();
     private DashboardWidget activeWidget;
 
     private final String DEFAULT_WIDGET_TYPE = "Empty";
