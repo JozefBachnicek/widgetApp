@@ -49,7 +49,7 @@ public class Launcher {
     }
 
     ///
-    /// @return ObjectMapper for parsing JSON (again, to ensure single source of truth for parsing json)
+    /// @return ObjectMapper for parsing JSON (again, to ensure single source of truth for parsing JSON)
     public static ObjectMapper getJsonMapper() {
         return json_mapper;
     }
