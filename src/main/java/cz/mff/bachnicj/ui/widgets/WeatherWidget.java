@@ -61,7 +61,7 @@ public class WeatherWidget implements DashboardWidget{
                         return;
                     }
 
-                    Platform.runLater(() -> {this.httpStatusLabel.setVisible(false);});
+                    Platform.runLater(() -> this.httpStatusLabel.setVisible(false));
 
                     WeatherResponse data = Launcher.getJsonMapper().readValue(response.body(), WeatherResponse.class);
                     WeatherResponse.CurrentWeather cur = data.current();
