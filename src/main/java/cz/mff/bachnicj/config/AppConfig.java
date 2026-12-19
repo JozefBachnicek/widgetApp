@@ -1,7 +1,7 @@
 package cz.mff.bachnicj.config;
 
 /// Record for moving all cmdline parameters as a single object
-/// @param debug to debug print
+/// @param debug debug print flag
 /// @param sizeX of window
 /// @param sizeY of window
 /// @param defaultWindowCount
@@ -24,6 +24,7 @@ public record AppConfig(
     /// Converts cmdline String[] to config data for the app
     /// @param args list of arguments from cmd
     /// @return AppConfig with all the data
+    /// @throws NumberFormatException for incorrect arg syntax
     public static AppConfig getAppConfig(String[] args) {
         //Default settings
         int sizeX = 800;
@@ -38,9 +39,7 @@ public record AppConfig(
 
         String golemioAPIKey = System.getenv("GOLEMIO_API_KEY"); // default from OS/IDE environment
 
-
         String defaultStop = "Hlavní Nádraží";
-
 
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
@@ -115,7 +114,6 @@ public record AppConfig(
                     System.err.println("Invalid value for parameter --golemioAPI");
                 }
             }
-
 
             i++;
         }
