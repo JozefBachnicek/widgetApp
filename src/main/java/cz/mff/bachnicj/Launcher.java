@@ -36,14 +36,20 @@ public class Launcher {
         Application.launch(MainWindow.class, args);
     }
 
+    ///
+    /// @return AppConfig config, all the parameters from cmdline.
     public static AppConfig getConfig() {
         return config;
     }
 
+    ///
+    /// @return HttpClient at Launcher (to ensure there is not a trillion of them)
     public static HttpClient getMasterClient() {
         return masterClient;
     }
 
+    ///
+    /// @return ObjectMapper for parsing JSON (again, to ensure single source of truth for parsing json)
     public static ObjectMapper getJsonMapper() {
         return json_mapper;
     }
