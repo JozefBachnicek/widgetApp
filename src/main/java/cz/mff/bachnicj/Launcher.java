@@ -8,7 +8,11 @@ import tools.jackson.databind.json.JsonMapper;
 import java.net.http.HttpClient;
 import java.time.Duration;
 
+/// Class holding the main function as an entry point. Central authority holding everything globally needed.
+///
+///
 public class Launcher {
+
     private static AppConfig config;
 
     private static HttpClient masterClient;
@@ -19,9 +23,8 @@ public class Launcher {
 
         config = AppConfig.getAppConfig(args);
 
-
         masterClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
+                .connectTimeout(Duration.ofSeconds(config.defaultTimeout()))
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
 
