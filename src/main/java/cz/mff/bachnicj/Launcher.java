@@ -54,6 +54,7 @@ public class Launcher {
         return json_mapper;
     }
 
+    /// Safely shut down the master client
     public static void shutdown() {
         if (masterClient != null) {
             masterClient.close();
