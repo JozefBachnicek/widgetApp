@@ -1,5 +1,14 @@
 package cz.mff.bachnicj.config;
 
+/// Record for moving all cmdline parameters as a single object
+/// @param debug to debug print
+/// @param sizeX of window
+/// @param sizeY of window
+/// @param defaultWindowCount
+/// @param defaultStop String of a default stop (for pid widget)
+/// @param refreshSeconds Time to automatically refresh api apps
+/// @param defaultTimeout for http/s querries
+/// @param golemioAPIKey to insert own golemio api key
 public record AppConfig(
     boolean debug,
     int sizeX,
@@ -12,6 +21,9 @@ public record AppConfig(
 
     String golemioAPIKey
 ) {
+    /// Converts cmdline String[] to config data for the app
+    /// @param args list of arguments from cmd
+    /// @return AppConfig with all the data
     public static AppConfig getAppConfig(String[] args) {
         //Default settings
         int sizeX = 800;
@@ -112,6 +124,8 @@ public record AppConfig(
         return new AppConfig(debug, sizeX, sizeY, defaultWindowCount ,defaultStop, refreshSeconds, defaultTimeout, golemioAPIKey);
     }
 
+    ///
+    /// Prints user instuctions for using the cmdline version.
     private static void printCLIHelp() {
         System.out.println("TODO CLI HELP"); //TODO
         System.exit(0);
