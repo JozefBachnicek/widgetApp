@@ -10,6 +10,7 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
+/// Class filling the grid pane, getting the exact widget from its code (i.e. connecting piece between the grid and each of the widgts by themselves)
 public class WidgetSlot extends VBox {
 
     public static final List<String> WIDGET_TYPES = List.of(
@@ -17,10 +18,9 @@ public class WidgetSlot extends VBox {
             "PID departures",
             "Weather",
             "Time"
-            //TODO add shared bikes?
+            //TODO add shared bikes later
     );
 
-    private final int slotIndex;
     private final StackPane contentContainer = new StackPane();
     private DashboardWidget activeWidget;
 
@@ -31,11 +31,12 @@ public class WidgetSlot extends VBox {
         return widgetType;
     }
 
+    ///
+    /// @param slotIndex  Index in the grid itself
     public WidgetSlot(int slotIndex) {
-        this.slotIndex = slotIndex;
 
         //Header w/basic info
-        Label headerLabel = new Label("Widget Slot " + this.slotIndex);
+        Label headerLabel = new Label("Widget Slot " + slotIndex);
 
         ComboBox<String> widgetTypeSelector = new ComboBox<>();
         widgetTypeSelector.getItems().addAll(WIDGET_TYPES);
@@ -57,6 +58,9 @@ public class WidgetSlot extends VBox {
         switchWidget(this.widgetType);
 
     }
+
+    /// Handles the transition from old to new widget after a switch is requested
+    /// @param type Name of the new widget.
     private void switchWidget(String type) {
         if (this.activeWidget != null) {
             this.activeWidget.onClose();
@@ -68,14 +72,16 @@ public class WidgetSlot extends VBox {
         this.activeWidget.refresh();
     }
 
-
+    /// Creates a new widget using other classes.
+    /// @param type Name of widget to be created
+    /// @return A concrete widget with this interface
     private DashboardWidget createWidget(String type) {
         return switch (type) {
             case "Empty" -> new EmptyWidget();
             case "Weather" -> new WeatherWidget();
             case "Time" -> new TimeWidget();
             case "PID departures" -> new PidDeparturesWidget();
-            /* TODO laterS
+            /* TODO later
             case "Shared Bikes - Rekola" -> new SharedBikesWidget("Rekola");
             case "Shared Bikes - NextBike" -> new SharedBikesWidget("NextBike");
             case "Shared Bikes - All" -> new SharedBikesWidget("All");
@@ -86,18 +92,22 @@ public class WidgetSlot extends VBox {
 
     }
 
+
+    ///Delegates second tick to the widget currently in use
     public void onSecondTick() {
         if (this.activeWidget != null) {
             this.activeWidget.onSecondTick();
         }
     }
 
+    ///Delegates api refresh tick to the widget currently in use
     public void refresh() {
         if (this.activeWidget != null) {
             this.activeWidget.refresh();
         }
     }
 
+    ///Delegates closing call to the widget currently in use
     public void onClose() {
         if (activeWidget != null) {
             activeWidget.onClose();
