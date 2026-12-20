@@ -66,8 +66,7 @@ public class MainWindow extends Application {
         root.setCenter(grid);
 
         //start global master timer
-        //TODO remove constant
-        startMasterTimeline(30);
+        startMasterTimeline(config.refreshSeconds());
 
         Scene scene = new Scene(root, width, height);
         stage.setTitle("Live Dashboard:");
