@@ -115,7 +115,6 @@ public record AppConfig(
                 }
             }
 
-            i++;
         }
 
 
@@ -125,7 +124,22 @@ public record AppConfig(
     ///
     /// Prints user instuctions for using the cmdline version.
     private static void printCLIHelp() {
-        System.out.println("TODO CLI HELP"); //TODO
+        //TODO check if it correct
+        System.out.println("""
+                
+                Usage: java -jar dashboard.jar [options]
+
+                Options:
+                  --help, -h                  Show this help message and exit
+                  --debug                     Enable debug logging
+                  --sizeX <pixels>            Initial window width (default: 800)
+                  --sizeY <pixels>            Initial window height (default: 600)
+                  --defaultWindowCount <1-9>  Initial number of widget slots (default: 4)
+                  --defaultStop <name>        Default PID stop name (default: "Hlavní nádraží")
+                  --refreshSeconds <sec>      API refresh interval in seconds (default: 30)
+                  --defaultTimeout <sec>      HTTP request timeout in seconds (default: 10)
+                  --golemioAPI <key>          Golemio API key (overrides GOLEMIO_API_KEY env var)
+                """);
         System.exit(0);
     }
 }
