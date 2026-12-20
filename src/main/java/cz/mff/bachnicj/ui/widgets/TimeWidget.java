@@ -37,7 +37,7 @@ public class TimeWidget implements DashboardWidget{
 
     @Override
     public void refresh(){
-        updateClock();
+
     }
 
     @Override
