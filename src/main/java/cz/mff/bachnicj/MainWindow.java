@@ -167,7 +167,7 @@ public class MainWindow extends Application {
         }
     }
 
-    /// Safely handles shotdown
+    /// Safely handles shutdown
     private void mainWindowShutdown(){
         if (masterTimeline != null) {
             masterTimeline.stop();
