@@ -31,7 +31,7 @@ public class WidgetSlot extends VBox {
         return widgetType;
     }
 
-    ///
+    /// Constructor of each widget slot (calling for specific stuff inside)
     /// @param slotIndex  Index in the grid itself
     public WidgetSlot(int slotIndex) {
 
