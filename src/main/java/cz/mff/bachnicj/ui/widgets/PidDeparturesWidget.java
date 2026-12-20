@@ -27,14 +27,14 @@ import java.util.Locale;
 
 import static javafx.collections.FXCollections.observableArrayList;
 
-
+/// Implementation of pid departures widget
 public class PidDeparturesWidget implements DashboardWidget{
     String apiKey;
     AppConfig config;
     private static final String BASE_URL = "https://api.golemio.cz/v2/pid/departureboards";
 
     //Visual stuff------------------------------------------------
-    //Preset stops from my history
+    //Preset stops from my personal history, todo to create switch/lookup bat
     private final VBox view;
     private static final List<String> PRESET_STOPS = List.of(
             "Malostranské náměstí",
@@ -59,6 +59,7 @@ public class PidDeparturesWidget implements DashboardWidget{
 
     private String currentSelectedStop;
 
+    ///Widget constructor + making the visuals
     public PidDeparturesWidget() {
         config = Launcher.getConfig();
         apiKey = config.golemioAPIKey();
@@ -105,6 +106,7 @@ public class PidDeparturesWidget implements DashboardWidget{
         this.view = new VBox(widgetNameLabel, selectionRow, statusLabel, departureBoard);
     }
 
+    ///API refresh call management
     @Override
     public void refresh() {
         if (apiKey == null || apiKey.isBlank()) {
@@ -139,6 +141,11 @@ public class PidDeparturesWidget implements DashboardWidget{
                 .exceptionally(this::handleFailure);
     }
 
+    /// Creates a query to golemio API for given stop
+    /// @param stopName stop name from which data is requested
+    /// @param limit limit how much is asked for
+    /// @return uri of the address to ask httpclient to request
+    /// @throws UnsupportedEncodingException for encoding issues
     private static URI createQueryURI(String stopName, int limit) throws UnsupportedEncodingException {
         String encodedStop = URLEncoder.encode(stopName, StandardCharsets.UTF_8);
 
@@ -152,6 +159,9 @@ public class PidDeparturesWidget implements DashboardWidget{
         );
     }
 
+    ///
+    /// @param response json file of the response
+    /// @return processed response of the json file
     private DepartureResponse parseResponse(HttpResponse<String> response) {
         if (response.statusCode() != 200) {
             throw new RuntimeException("API Error: HTTP " + response.statusCode());
@@ -159,6 +169,9 @@ public class PidDeparturesWidget implements DashboardWidget{
         return Launcher.getJsonMapper().readValue(response.body(), DepartureResponse.class);
     }
 
+    /// Handles the prin of error to user
+    /// @param error the error, by which request failed
+    /// @return null
     private Void handleFailure(Throwable error) {
         Throwable cause = error.getCause() != null ? error.getCause() : error;
         showError("Request failed: " + cause.getMessage());
@@ -166,6 +179,8 @@ public class PidDeparturesWidget implements DashboardWidget{
         return null;
     }
 
+    /// Precesses the departures recieved from json parser, shows it to user
+    /// @param board departure board of the responses
     private void updateUi(DepartureResponse board) {
         List<DepartureResponse.Departure> departures = board.departures();
 
@@ -186,6 +201,9 @@ public class PidDeparturesWidget implements DashboardWidget{
         updateLastUpdateLabel();
     }
 
+    ///
+    /// @param dep separture of a vehicle, respresented in this object
+    /// @return a single Hbox object representing a single vehicle departure
     private HBox createDepartureRow(DepartureResponse.Departure dep) {
         String lineName = dep.route() != null ? dep.route().shortName() : "?";
         String mode = dep.transportMode();
@@ -241,11 +259,16 @@ public class PidDeparturesWidget implements DashboardWidget{
         return row;
     }
 
+    /// Updates the label of last update by current time
     private void updateLastUpdateLabel(){
         String timeText = "Last Update: " + LocalDateTime.now().toLocalTime().withNano(0);
         Platform.runLater(() -> lastUpdateLabel.setText(timeText));
     }
 
+    /// Returns a color based of pids color (ie red for Line C)
+    /// @param line number of pid line
+    /// @param mode mode of vehcle (bus, metro etc)
+    /// @return a string with color code
     private String badgeColor(String line, String mode) {
         if ("metro".equals(mode)) {
             return switch (line) {
