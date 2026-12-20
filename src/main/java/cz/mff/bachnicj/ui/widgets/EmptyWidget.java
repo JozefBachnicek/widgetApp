@@ -8,7 +8,7 @@ public class EmptyWidget implements DashboardWidget {
     private final StackPane view;
 
     public EmptyWidget() {
-        Label label = new Label("An empty widget. Select new from dropdown above");
+        Label label = new Label("An empty widget. Select one from dropdown above");
 
         //TODO clean style
 
