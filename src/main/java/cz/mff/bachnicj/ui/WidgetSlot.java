@@ -97,4 +97,10 @@ public class WidgetSlot extends VBox {
             this.activeWidget.refresh();
         }
     }
+
+    public void onClose() {
+        if (activeWidget != null) {
+            activeWidget.onClose();
+        }
+    }
 }
