@@ -74,7 +74,7 @@ public class PidDeparturesWidget implements DashboardWidget{
 
         this. stopSelectBox = new ComboBox<>();
         this. stopSelectBox.getItems().addAll(stopList);
-        this.currentSelectedStop = stopList.getFirst();
+        this.currentSelectedStop = config.defaultStop();
         this. stopSelectBox.setValue(currentSelectedStop);
         this.stopSelectBox.setOnAction(event -> {
             String selectedStop = stopSelectBox.getValue();
