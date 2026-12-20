@@ -3,6 +3,13 @@ package cz.mff.bachnicj.ui.widgets;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/// Record for holding result of open meteo api call
+/// @param latitude
+/// @param longitude
+/// @param elevation
+/// @param timezone
+/// @param units
+/// @param current
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record WeatherResponse(
         double latitude,
