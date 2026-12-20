@@ -23,6 +23,7 @@ import java.util.List;
 public class MainWindow extends Application {
 
     public static final int[] WINDOW_COUNT_OPTIONS = new int[]{1,2,3,4,5,6,7,8,9};
+    private static final int GRID_GAP = 8;
 
     private int currentWindowCount = 4;
     private int width;
@@ -73,10 +74,11 @@ public class MainWindow extends Application {
         stage.setScene(scene);
         stage.show();
 
+
+
         stage.setOnCloseRequest(event -> {
-            if (masterTimeline != null) {
-                masterTimeline.stop();
-            }
+            mainWindowShutdown();
+
             Launcher.shutdown();
         });
     }
@@ -86,10 +88,9 @@ public class MainWindow extends Application {
         grid.getColumnConstraints().clear();
         grid.getRowConstraints().clear();
 
-        //TODO fix constants
-        grid.setHgap(8);
-        grid.setVgap(8);
-        grid.setPadding(new Insets(8));
+        grid.setHgap(GRID_GAP);
+        grid.setVgap(GRID_GAP);
+        grid.setPadding(new Insets(GRID_GAP));
 
         int cols = (int) Math.ceil(Math.sqrt(windowCount));
         int rows = (int) Math.ceil((double) windowCount / cols);
@@ -156,5 +157,15 @@ public class MainWindow extends Application {
                 slot.refresh();
             }
         }
+    }
+
+    private void mainWindowShutdown(){
+        if (masterTimeline != null) {
+            masterTimeline.stop();
+        }
+        for (WidgetSlot slot : slots) {
+            slot.onClose();
+        }
+        Launcher.shutdown();
     }
 }
