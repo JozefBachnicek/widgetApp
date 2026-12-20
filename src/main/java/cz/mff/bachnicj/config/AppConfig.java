@@ -38,7 +38,7 @@ public record AppConfig(
 
         String golemioAPIKey = System.getenv("GOLEMIO_API_KEY"); // default from OS/IDE environment
 
-        String defaultStop = "Hlavní Nádraží";
+        String defaultStop = "Hlavní nádraží";
 
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
