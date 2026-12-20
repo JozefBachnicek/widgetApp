@@ -24,14 +24,13 @@ public record AppConfig(
     /// Converts cmdline String[] to config data for the app
     /// @param args list of arguments from cmd
     /// @return AppConfig with all the data
-    /// @throws NumberFormatException for incorrect arg syntax
     public static AppConfig getAppConfig(String[] args) {
         //Default settings
         int sizeX = 800;
         int sizeY = 600;
         int defaultWindowCount = 4;
-        final int minWindowCount = 1;
-        final int maxWindowCount = 9;
+        final int MIN_WINDOW_COUNT = 1;
+        final int MAX_WINDOW_COUNT = 9;
         int refreshSeconds = 30;
         int defaultTimeout = 10;
 
@@ -44,81 +43,83 @@ public record AppConfig(
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
 
-            if (arg.equals("--debug")) {
-                debug = true;
-            }
-
-            if (arg.equals("--sizeX")) {
-                try {
-                    sizeX = Integer.parseInt(args[++i]);
-                    if (sizeX < 1) {
-                        throw new NumberFormatException();
+            switch (arg) {
+                case "--debug" -> debug = true;
+                case "--help", "-h" -> printCLIHelp();
+                case "--sizeX" -> {
+                    if (i + 1 < args.length) {
+                        sizeX = parsePositiveInt(args[++i], "--sizeX", sizeX, 1, Integer.MAX_VALUE);
+                    } else {
+                        System.err.println("Missing value for parameter --sizeX");
                     }
                 }
-                catch (NumberFormatException e) {
-                    System.err.println("Invalid value for parameter --sizeX");
+                case "--sizeY" -> {
+                    if (i + 1 < args.length) {
+                        sizeY = parsePositiveInt(args[++i], "--sizeY", sizeY, 1, Integer.MAX_VALUE);
+                    } else {
+                        System.err.println("Missing value for parameter --sizeY");
+                    }
                 }
-            }
-
-            if (arg.equals("--sizeY")) {
-                try {sizeY = Integer.parseInt(args[++i]);
-                    if (sizeY < 1) {
-                        throw new NumberFormatException();
-                    }}
-                catch (NumberFormatException e) {
-                    System.err.println("Invalid value for parameter --sizeY");
+                case "--defaultWindowCount" -> {
+                    if (i + 1 < args.length) {
+                        defaultWindowCount = parsePositiveInt(
+                                args[++i], "--defaultWindowCount", defaultWindowCount,
+                                MIN_WINDOW_COUNT, MAX_WINDOW_COUNT
+                        );
+                    } else {
+                        System.err.println("Missing value for parameter --defaultWindowCount");
+                    }
                 }
-            }
-
-            if (arg.equals("--defaultWindowCount")) {
-                try {defaultWindowCount = Integer.parseInt(args[++i]);
-                    if (defaultWindowCount < minWindowCount || defaultWindowCount > maxWindowCount) {
-                        throw new NumberFormatException();
-                    }}
-                catch (NumberFormatException e) {
-                    System.err.println("Invalid value for parameter --sizeY");
+                case "--defaultStop" -> {
+                    if (i + 1 < args.length) {
+                        defaultStop = args[++i];
+                    } else {
+                        System.err.println("Missing value for parameter --defaultStop");
+                    }
                 }
-            }
-
-            if (arg.equals("--defaultStop")) {
-                try {defaultStop = args[++i];}
-                catch (NumberFormatException e) {
-                    System.err.println("Invalid value for parameter --defaultStop");
+                case "--refreshSeconds" -> {
+                    if (i + 1 < args.length) {
+                        refreshSeconds = parsePositiveInt(
+                                args[++i], "--refreshSeconds", refreshSeconds, 1, Integer.MAX_VALUE
+                        );
+                    } else {
+                        System.err.println("Missing value for parameter --refreshSeconds");
+                    }
                 }
-            }
-
-            if (arg.equals("--refreshSeconds")) {
-                try {refreshSeconds = Integer.parseInt(args[++i]);
-                    if (sizeX < 1) {
-                        throw new NumberFormatException();
-                    }}
-                catch (NumberFormatException e) {
-                    System.err.println("Invalid value for parameter --refreshSeconds");
+                case "--defaultTimeout" -> {
+                    if (i + 1 < args.length) {
+                        defaultTimeout = parsePositiveInt(
+                                args[++i], "--defaultTimeout", defaultTimeout, 1, Integer.MAX_VALUE
+                        );
+                    } else {
+                        System.err.println("Missing value for parameter --defaultTimeout");
+                    }
                 }
-            }
-            if (arg.equals("--defaultTimeout")) {
-                try {defaultTimeout = Integer.parseInt(args[++i]);}
-                catch (NumberFormatException e) {
-                    System.err.println("Invalid value for parameter --defaultTimeout");
+                case "--golemioAPI" -> {
+                    if (i + 1 < args.length) {
+                        golemioAPIKey = args[++i];
+                    } else {
+                        System.err.println("Missing value for parameter --golemioAPI");
+                    }
                 }
+                default -> System.err.println("Unknown argument: " + arg + " (use --help for usage)");
             }
-            if (arg.equals("--help")) {
-                printCLIHelp();
-            }
-
-            if (arg.equals("--golemioAPI")) {
-                try{
-                    golemioAPIKey = args[++i];
-                }
-                catch (Exception e) {
-                    System.err.println("Invalid value for parameter --golemioAPI");
-                }
-            }
-
         }
-
-
         return new AppConfig(debug, sizeX, sizeY, defaultWindowCount ,defaultStop, refreshSeconds, defaultTimeout, golemioAPIKey);
+    }
+
+    private static int parsePositiveInt(String raw, String flag, int fallback, int min, int max) {
+        try {
+            int value = Integer.parseInt(raw);
+            if (value < min || value > max) {
+                System.err.println("Value out of range for " + flag + " (" + min + ".." + max + "): " + raw);
+                return fallback;
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            System.err.println("Invalid integer value for " + flag + ": " + raw);
+            return fallback;
+        }
     }
 
     ///
@@ -141,5 +142,20 @@ public record AppConfig(
                   --golemioAPI <key>          Golemio API key (overrides GOLEMIO_API_KEY env var)
                 """);
         System.exit(0);
+    }
+
+    ///
+    /// @return String with masked api key for debug
+    @Override
+    public String toString() {
+        String maskedKey = (golemioAPIKey == null || golemioAPIKey.isBlank()) ? "<not set>" : "<set>";
+        return "AppConfig[debug=" + debug
+                + ", sizeX=" + sizeX
+                + ", sizeY=" + sizeY
+                + ", defaultWindowCount=" + defaultWindowCount
+                + ", defaultStop=" + defaultStop
+                + ", refreshSeconds=" + refreshSeconds
+                + ", defaultTimeout=" + defaultTimeout
+                + ", golemioAPIKey=" + maskedKey + "]";
     }
 }
