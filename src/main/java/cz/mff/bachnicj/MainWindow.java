@@ -26,11 +26,9 @@ public class MainWindow extends Application {
     private static final int GRID_GAP = 8;
 
     private int currentWindowCount = 4;
-    private int width;
-    private int height;
 
-    private GridPane grid = new GridPane();
-    private List<WidgetSlot> slots = new ArrayList<>();
+    private final GridPane grid = new GridPane();
+    private final List<WidgetSlot> slots = new ArrayList<>();
 
     private Timeline masterTimeline;
     private int elapsedSeconds;
@@ -41,8 +39,8 @@ public class MainWindow extends Application {
         //Load stuff from args/default
         AppConfig config = Launcher.getConfig();
 
-        width = config.sizeX();
-        height = config.sizeY();
+        int width = config.sizeX();
+        int height = config.sizeY();
         currentWindowCount = config.defaultWindowCount();
 
 
@@ -97,13 +95,13 @@ public class MainWindow extends Application {
 
         for (int c = 0; c < cols; c++) {
             ColumnConstraints colConst = new ColumnConstraints();
-            colConst.setPercentWidth(100.0 / cols);
+            colConst.setPercentWidth(95.0 / cols);
             grid.getColumnConstraints().add(colConst);
         }
 
         for (int r = 0; r < rows; r++) {
             RowConstraints rowConst = new RowConstraints();
-            rowConst.setPercentHeight(100.0 / rows);
+            rowConst.setPercentHeight(95.0 / rows);
             grid.getRowConstraints().add(rowConst);
         }
 
