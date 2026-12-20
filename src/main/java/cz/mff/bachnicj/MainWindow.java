@@ -20,9 +20,10 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/// Class handling the main application window, putting together all the widgets (handled separately)
 public class MainWindow extends Application {
 
-    public static final int[] WINDOW_COUNT_OPTIONS = new int[]{1,2,3,4,5,6,7,8,9};
+    public static final int[] WINDOW_COUNT_OPTIONS = new int[]{1,2,4,6,9};
     private static final int GRID_GAP = 8;
 
     private int currentWindowCount = 4;
@@ -33,6 +34,11 @@ public class MainWindow extends Application {
     private Timeline masterTimeline;
     private int elapsedSeconds;
 
+    /// Override of the Application start methon, starting the main JavaFX window
+    /// @param stage the primary stage for this application, onto which
+    /// the application scene can be set.
+    /// Applications may create other stages, if needed, but they will not be
+    /// primary stages.
     @Override
     public void start(Stage stage){
 
@@ -45,7 +51,6 @@ public class MainWindow extends Application {
 
 
         //Structure the header
-
         ComboBox<Integer> windowCountSelector = new ComboBox<>();
         for (int windowCountOption : WINDOW_COUNT_OPTIONS) {
             windowCountSelector.getItems().add(windowCountOption);
@@ -72,8 +77,6 @@ public class MainWindow extends Application {
         stage.setScene(scene);
         stage.show();
 
-
-
         stage.setOnCloseRequest(event -> {
             mainWindowShutdown();
 
@@ -81,6 +84,8 @@ public class MainWindow extends Application {
         });
     }
 
+    /// Redraws windows in rectangular shape.
+    /// @param windowCount Number of grid windows to be redrawn (see start)
     private void rebuildGridPane(int windowCount) {
         grid.getChildren().clear();
         grid.getColumnConstraints().clear();
@@ -120,6 +125,8 @@ public class MainWindow extends Application {
         }
     }
 
+    ///
+    /// @param apiRefreshIntervalSeconds Interval of api refreshes
     private void startMasterTimeline(int apiRefreshIntervalSeconds) {
         masterTimeline = new Timeline();
 
@@ -128,10 +135,11 @@ public class MainWindow extends Application {
 
         PauseTransition initialAlignment = new PauseTransition(Duration.millis(delayUntilNextSecond));
         initialAlignment.setOnFinished(event -> {
-            // Tick immediately on the exact second boundary
+
+            //We are at 0ms, tick
             handleMasterTick(apiRefreshIntervalSeconds);
 
-            // Continue ticking every 1000ms locked to that boundary
+            // Continue ticking every 1000ms
             masterTimeline = new Timeline(
                     new KeyFrame(Duration.seconds(1), tick -> handleMasterTick(apiRefreshIntervalSeconds))
             );
@@ -141,6 +149,8 @@ public class MainWindow extends Application {
         initialAlignment.play();
     }
 
+    /// Delegated the clock tick to all the windows used
+    /// @param apiRefreshIntervalSeconds Interval of api responses
     private void handleMasterTick(int apiRefreshIntervalSeconds) {
         elapsedSeconds++;
 
@@ -157,6 +167,7 @@ public class MainWindow extends Application {
         }
     }
 
+    /// Safely handles shotdown
     private void mainWindowShutdown(){
         if (masterTimeline != null) {
             masterTimeline.stop();
